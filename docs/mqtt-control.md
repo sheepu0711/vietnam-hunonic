@@ -82,6 +82,60 @@ Fallback (device không có aesKey): derive key từ root_id — pad root_id, AE
 - `action`: 1 = bật, 2 = tắt
 - `u` = id user đang điều khiển (bất kỳ user có quyền)
 
+## 4b. Thiết bị hồng ngoại (irwifiv2 + irchildv2)
+
+Hub `irwifiv2` là thiết bị vật lý; các remote `irchildv2` (điều hòa, TV) là
+thiết bị LOGIC gắn vào hub. Điểm cần chú ý:
+
+- Remote con **KHÔNG có topic riêng**: `topicsub`/`topicpub`/`key`/`iv` của mọi
+  remote con đều là của HUB. Publish lệnh lên topic hub.
+- Hub **không xuất hiện** trong `listDeviceOfHomeSelect` như một device độc lập;
+  chỉ thấy các remote con. Lấy root_id hub qua meta `irchild_root_id`.
+
+### Điều hòa (category.id = 1)
+
+IR là giao tiếp một chiều nên hub phải phát lại TOÀN BỘ frame mỗi lần — không có
+lệnh delta. Mọi lệnh gửi đủ state:
+
+| Mục đích | Payload |
+| --- | --- |
+| Đặt state | `{"<hub_root_type>":<ch>,"type":1,"brand":<brandId>,"power":0\|1,"temp":<16-30>,"mode":<code>,"fan":<code>,"act":0,"u":<uid>,"swingv":<code>,"swingh":<code>}` |
+| Hỏi trạng thái hub | `{"<hub_root_type>":105}` |
+
+- `<hub_root_type>` = `irwifiv2`, trích từ meta `irchild_root_id`
+  (`HUN<serial>irwifiv2N1`)
+- `<ch>` = `index_in_root` của remote con
+- `brand` = `root_extra` (cũng có trong `brand.id`)
+- State báo về trên topicpub với payload y hệt + `"result":1`
+
+Bảng mã **không cố định theo hãng** — đọc từ mảng `device["remote"]`, mỗi phần tử
+là `{"key_name": ..., "key_value": ...}`. Ví dụ với PanasonicAC (brand 106):
+
+| key_name | key_value |
+| --- | --- |
+| `temp_min` / `temp_max` | `16` / `30` |
+| `mode` | auto=0, dry=2, cool=3, heat=4, fan=6 |
+| `fan` | min=0, low=1, med=2, high=3, max=4, auto=7 |
+| `swingv` | auto=15, highest=1, high=2, middle=3, low=4, lowest=5 |
+| `swingh` | auto=13, middle=6, left_max=9, left=10, right=11, right_max=12 |
+
+Trạng thái hiện tại của remote còn nằm ở field `value` (chuỗi JSON) trong
+response REST, nên đọc được state ngay cả khi chưa có message MQTT nào.
+
+### TV (category.id = 2) — chưa hỗ trợ
+
+Khác hẳn điều hòa: mảng `remote` chứa **mã IR raw base64 cho từng nút**
+(`power`, `vol+`, `ch-`, `menu`...) thay vì bảng mã trạng thái. Sẽ cần một
+platform `remote` riêng.
+
+### ⚠️ Lưu ý bảo mật
+
+Truy vấn `{"irwifiv2":105}` khiến hub publish thông tin thiết bị lên topic `/ok`
+**bao gồm SSID và mật khẩu WiFi dưới dạng plaintext**. Đây là hành vi của firmware
+Hunonic, không phải của integration. Cẩn thận khi chia sẻ log MQTT.
+
+Code: [`climate.py`](../custom_components/hunonic/climate.py).
+
 ## 5. Realtime (state báo về trên topic `/ok`)
 
 Mỗi khi BẤT KỲ AI (app, công tắc vật lý, integration) đổi trạng thái, thiết bị publish lên `<topic>/ok`:

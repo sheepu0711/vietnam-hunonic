@@ -34,7 +34,7 @@
 
 Integration này cho phép kết nối và điều khiển thiết bị Hunonic trực tiếp từ Home Assistant thông qua MQTT cloud, mang lại trải nghiệm nhà thông minh toàn diện.
 
-Các loại thiết bị được hỗ trợ (**56 root_type**):
+Các loại thiết bị được hỗ trợ (**57 root_type**):
 
 | Nhóm | Số loại | Ví dụ root_type |
 |---|---|---|
@@ -43,10 +43,12 @@ Các loại thiết bị được hỗ trợ (**56 root_type**):
 | Đèn LED | 6 | swled, dled, duhalled... |
 | Cổng tự động / Gate hub | 5 | gatehun, gate, wsgate... |
 | Quạt thông minh | 4 | fanwifi, fanac, fandc, fanacir (on/off + 3 mức tốc độ) |
+| Điều hòa (IR) | 1 | irchildv2 (qua hub irwifiv2) |
 
 > **Công tơ điện (`elmeter`) & công tơ tổng / aptomat wifi (`atmwifi`, `atmwifiv2`):** đóng/cắt (on/off) + sensor **điện năng & tiền điện** tháng này / tháng trước (kWh, VND) + **công suất tức thời** (W). ⚠️ `atmwifi*` là **aptomat tổng — TẮT là mất điện cả nhà**, đừng đưa vào automation vô ý.
 >
-> Chưa hỗ trợ: IR (irwifiv2, irchildv2 — điều hòa/TV), thiết bị RF (hsrf, rfdb...). Sẽ bổ sung sau.
+> **IR (irwifiv2 + irchildv2):** đã hỗ trợ **điều hòa** (climate: bật/tắt, nhiệt độ,
+> chế độ, tốc độ quạt, hướng gió dọc/ngang). TV và thiết bị RF (hsrf, rfdb...) chưa hỗ trợ.
 
 ## Tính năng
 

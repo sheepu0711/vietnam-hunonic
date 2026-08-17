@@ -36,7 +36,7 @@ CONF_TOKEN_ID = "token_id"
 CONF_USER_ID = "user_id"
 CONF_HOME_IDS = "home_ids"  # danh sách nhà được chọn (rỗng/không có = tất cả)
 
-PLATFORMS = ["switch", "cover", "fan", "light", "sensor", "select"]
+PLATFORMS = ["switch", "cover", "fan", "light", "sensor", "select", "climate"]
 
 SCAN_INTERVAL = 30  # giây
 MQTT_RECONNECT_DELAY = 5
@@ -63,6 +63,12 @@ DOOR_TYPES = [
 ]
 FAN_TYPES = ["fanwifi", "fanac", "fandc", "fanacir"]
 LED_TYPES = ["swled", "swledv2", "dled", "duhalled", "radav1", "duhal"]
+# Remote hồng ngoại con gắn vào hub irwifiv2. KHÁC công tắc ở chỗ điều khiển
+# bằng STATE ĐẦY ĐỦ (power/temp/mode/fan/swingv/swingh + brand) chứ không phải
+# action on/off — hub tự sinh mã IR từ brand + state rồi phát lại toàn bộ frame.
+# Các remote con DÙNG CHUNG topicsub/key/iv của HUB.
+IR_CHILD_TYPES = ["irchildv2"]
+IR_CATEGORY_AC = "1"   # category.id: 1 = điều hòa (AC), 2 = TV
 
 def channel_of(index_in_root: int) -> int:
     """index_in_root (1-based) -> chỉ số kênh 0-based dùng trong payload."""
